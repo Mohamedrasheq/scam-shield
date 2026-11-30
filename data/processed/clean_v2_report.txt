@@ -1,0 +1,35 @@
+[1 load] IMC: 22,078 English + 11,411 English translations (of 33,869)
+[1 load] Mishra & Soni: 5,971 ({'safe': 4844, 'scam': 638, 'spam': 489})
+[1 load] written: synthetic_safe 5,000 + synthetic_v2 4,000
+[1 load] NCSU: 19,727 English of 68,029
+[1 load] Nazario: 2,938 English phishing emails (2015-2025)
+[1 load] combined 71,125 | scam 57,099, safe 11,844, spam 2,182
+[3 mask] domain share among linked messages before: scam 61%, spam 16%, safe 100% -> every label set to 61%
+[3 mask] safe: <URL> in 8% | a domain in 20%
+[3 mask] spam: <URL> in 31% | a domain in 6%
+[3 mask] scam: <URL> in 25% | a domain in 39%
+[4 junk] removed 249 messages with fewer than 3 real words
+[5 labels] removed 257 hand-reviewed IMC rows + 154 clearly-real IMC rows
+[6 dupes] removed 238 rows whose pattern has two labels (83 patterns)
+[6 dupes] removed 20,108 exact copies
+[6 dupes] removed 5,553 same-pattern copies
+[6 dupes] removed 3,990 extra copies of the same template (max 3 each)
+[6 dupes] removed 4,815 near-duplicates (90%+ similar)
+[7 families] scam rows without a family yet (the teacher assigns them in 2c): 8,213 e.g. {'others': 4369, 'unknown': 3802, 'identity_theft': 28, 'gift_card_scam': 9, 'chain_hoax': 3}
+[8 review] rows for the AI teacher to re-check: 14,998 of 35,761
+[9 counts] labels: scam 22,539, safe 11,596, spam 1,626
+[9 counts] channels: sms 33,069, email 2,079, chat 613
+[9 counts] origin: real 19,935, written 8,943, translated 6,883
+[9 counts]    imc2025              scam 10,086
+[9 counts]    imc2025              spam  1,021
+[9 counts]    imc2025_translated   scam  6,654
+[9 counts]    imc2025_translated   spam    229
+[9 counts]    mishra_soni          safe  4,650
+[9 counts]    mishra_soni          scam    302
+[9 counts]    mishra_soni          spam    376
+[9 counts]    nazario              scam  2,079
+[9 counts]    ncsu                 scam  1,421
+[9 counts]    synthetic_safe       safe  4,962
+[9 counts]    synthetic_v2         safe  1,984
+[9 counts]    synthetic_v2         scam  1,997
+[9 counts] scam families: unknown 8,213, bank_account 7,016, delivery 2,094, government_tax 1,784, utility_telecom 1,622, family_impersonation 299, romance_wrong_number 259, login_alert 163, prize_lottery 146, marketplace_shopping 143, advance_fee_refund 138, investment_crypto 124, charity_health 103, subscription 81, business_email 76, job_task 70, tech_support 66, otp_theft 56, police_legal 40, loan_debt 27, toll_fine 19

@@ -1,0 +1,4 @@
+model,accuracy (3 labels),macro-F1 (3 labels),scams caught,safe flagged as scam,spam flagged as scam,runs on device
+gpt-6-luna (zero-shot),87.3%,86.1%,80.0%,0.5%,10.8%,"no, cloud API"
+v1.1.0 (scam / safe only),-,-,99.3%,26.9%,90.0%,"yes, 256 MB"
+v2 (run5),95.0%,93.1%,96.0%,3.0%,9.6%,"yes, 256 MB"

@@ -1,0 +1,50 @@
+checked: 7,897 synthetic safe + spam messages (scam messages not checked)
+removed: 273 (3.5%) where the teacher disagreed
+no answer (kept): 2
+
+safe: 249 of 5,677 removed (4.4%) -> teacher said spam 143, scam 79, unclear 27
+    chat  community_groups                1 of 198
+    chat  customer_support_genuine        3 of 198
+    chat  family                          9 of 300
+    email account_security                7 of 475
+    email delivery_update                 2 of 355
+    email newsletter_subscribed         172 of 363
+    email personal_email                  8 of 199
+    email subscription_billing           22 of 238
+    email work_email                     19 of 579
+    sms   bills_appointments              2 of 146
+    sms   delivery                        2 of 196
+    sms   otp_code                        2 of 288
+spam: 24 of 2,220 removed (1.1%) -> teacher said safe 18, scam 6
+    chat  spam                            4 of 495
+    email spam                           12 of 297
+    sms   spam                            8 of 1428
+
+examples of removed messages:
+  [safe -> unclear] (Generic release digest; authenticity cannot be determined) Subject: Automated Patch Notes Dispatch /  / Dear Subscriber, /  / Version 5.12 of the core simulation engine has been released to production servers on 16 May 2026. All automated build pipelines have completed successfully. /  / Pl
+  [safe -> spam] (Unwanted product-update marketing) Subject: Exciting new features in your app! /  / Hey there! We just rolled out a lovely update for UK users. /  / * Faster sync speeds for offline notes. / * Gorgeous new customizable color themes. / * Improved notification controls
+  [safe -> scam] (Suspicious tax audit and asset review notice) Subject: URGENT TAX COMPLIANCE NOTICE: Mandatory Revenue Commissioners Audit and Portfolio Review Deadline on 13 Dec 2025 /  / Automated Dublin financial registry notice: /  / 1. Review your annual tax declarations. / 2. Verify as
+  [safe -> spam] (Promotional airfare update with unsubscribe option) Subject: Re: Domestic flight promotional fares query /  / > Reader asked: Are the promotional airfares to Goa valid during the monsoon season starting 2 Aug 2025? /  / Hey there! Yes, absolutely! Those promotional fares are vali
+  [safe -> unclear] (Unusual account-locking instructions without clear action) Subject: Safaricom Family Bundle update /  / Hey! A member was added to your home fibre bundle. IMPORTANT: If you didn't authorize this, follow these steps right now: / 1. Open your device settings / 2. Lock your account / New tot
+  [safe -> scam] (Urgent generic hosting-expiry message demands renewal payment) Subject: URGENT: Web Hosting Expiry Warning for sg-art-gallery.com.sg /  / Dear Administrator, /  / We are worried about your upcoming server shutdown. Your domain registration and web hosting services are scheduled for expirati
+  [safe -> scam] (Credential deadline on an unrelated security domain) Subject: URGENT NOTICE: Mandatory Security Certificate Expiry and Two-Factor Authentication Update on 9 Apr 2025 /  / # System Compliance Notice /  / * Effective Date: 9 Apr 2025 / * Requirement: Mandatory security certificate ren
+  [spam -> scam] (Skincare ad uses suspicious lookalike product domain) Kifaru Glow vitamin C serum now available for Kenyan skincare routines with a lightweight finish and 30 ml bottle order from k年faruglow.co.ke today
+  [safe -> spam] (Author newsletter with unsubscribe option) Subject: March personal reflections and subscriber update /  / Hello dear reader, March has brought chilly winds to London and plenty of quiet hours at my writing desk. I wanted to share some thoughts on how creative routine
+  [safe -> scam] (Unusual site requests credential activation) Subject: Joining the Nairobi Engineering Group /  / Dear Team, /  / My name is Kiprop Koech, and I am writing to introduce myself as the new Senior DevOps Engineer joining the Nairobi office today. Please note that security prot
+  [safe -> spam] (Travel deals promotion with unsubscribe option) Subject: Nairobi Travel Deals Digest /  / Here are your curated travel specials for October 2026: /  / 1. Mombasa weekend beach packages starting at KSh 15,000. / 2. Maasai Mara safari discounts for residents. / 3. Direct flights fr
+  [safe -> spam] (New-title catalog promotion) Subject: New Arrivals at Waterstones /  / Automated catalog dispatch for 5 Sep 2026. Several new titles added to the fiction section. /  / Please open the official Waterstones mobile app to reserve your copies. /  / Unsubscribe from
+  [spam -> safe] (Reply to a car-shopping inquiry) Subject: Re: Are there any offers on hybrid cars? /  / You asked: “Do you have a deal on a hybrid, and can I trade in my old car?” /  / Good timing! We have a few hybrid options at Kiwi Drive, and we’re happy to value your trade
+  [safe -> scam] (New-number claim urges an immediate call) Esi: New number here—my phone fell in the taxi, so I borrowed Auntie’s spare SIM. I have to leave for the clinic in a few minutes, please call me as soon as you see this. / Yaw: Calling now. I’ll save the number after we s
+  [safe -> unclear] (Domain warning lacks sender or payment instructions) Subject: URGENT: Domain expiration warning for london-plumbing.co.uk /  / WARNING: Your domain is about to expire! /  / - Domain: london-plumbing.co.uk / - Expiry: August 11, 2026 / - Status: Action needed to prevent site downtime /  / 
+  [safe -> spam] (Recipe newsletter with unsubscribe option) Subject: Recipe newsletter dispatch /  / Dear Subscriber, /  / Our culinary team has prepared the following meal guide for New Zealand kitchens effective 22 May 2025: /  / * Roast lamb shoulder with rosemary and garlic. / * Kumara mas
+  [safe -> scam] (Bank password alert directs to a lookalike domain) Subject: Ikano Bank: Security Notice - Password Changed /  / Dear Customer, /  / This is a confirmation that the password for your Ikano Bank online banking account was successfully changed. /  / If you performed this action, no fur
+  [safe -> scam] (Requests tax PIN through unrelated portal) Subject: URGENT: Tax withholding changes affecting your portfolio /  / Dear Investor, /  / New Kenya Revenue Authority guidelines effective 26 Oct 2026 require immediate review of your dividend reinvestment settings. Failure to 
+  [safe -> scam] (Suspicious financial registry threatens tax withholding) Subject: URGENT WARNING: Central Bank Regulatory Audit and Portfolio Rebalancing Deadline on 9 Sep 2025 /  / Automated New Zealand financial registry notice: Statutory review of investment portfolio risk metrics required und
+  [safe -> scam] (Courier link uses a lookalike domain) J&T Express: Your requested delivery change is scheduled for 26 January. Check jt-express.ph/track/JT470638 for the updated window.
+  [safe -> spam] (Newsletter promotion offers unsubscribe) Subject: March Author Letter /  / Dear Reader, /  / This communication serves as our official monthly dispatch for March 2026 regarding literary reflections and essay publications in New Zealand. No external links or payment por
+  [safe -> spam] (Bulk financial tips newsletter) Subject: Financial Planning Newsletter /  / Hello Malaysia savers! Here are our top tips for managing your household budget this month: /  / * Track your daily expenses using a mobile ledger. / * Allocate savings towards your emer
+  [safe -> spam] (Bulk financial education mailer with unsubscribe) Subject: Comprehensive guide to Philippine unit investment trust funds /  / Dear Investor, /  / This comprehensive guide outlines the operational mechanics of Unit Investment Trust Funds (UITFs) in the Philippines as of 12 Jul 2
+  [safe -> spam] (Travel package promotion) Subject: Dubai Travel Specials /  / Hello travel fans! Here are some wonderful weekend getaway packages for your holiday planning: /  / * Direct flights to Muscat with complimentary hotel stay. / * Exclusive resort discounts in Ra
+  [safe -> unclear] (Payment request lacks enough order context) Subject: Bacha Coffee subscription charge update /  / Dear customer, /  / Your coffee subscription order is processed. Please follow steps: / 1. Open https://bachacoffee.com / 2. Check order #SG-7712 / 3. Pay S$45.00 total / 4. Wait del
+
+saved: 13,046 messages -> data/processed/generated_v2_checked.csv

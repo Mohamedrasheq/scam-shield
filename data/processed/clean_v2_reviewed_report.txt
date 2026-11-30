@@ -1,0 +1,17 @@
+start: 35,761 rows | scam 22,539, safe 11,596, spam 1,626
+teacher answers matched: 14,998 rows (of 14,998 answers)
+removed: 1,244 unclear + 1,021 low-confidence label changes
+stock tips: 29 found, 6 moved scam -> spam (0 kept as they ask for money / paid group / guaranteed returns)
+email subjects decoded: 166 rows (2 left encoded)
+not English (more foreign than English common words): 62 removed, e.g. ['Binance:Secondo le normative locali si prega di aggiornare w', 'Find my iPhone. Movimiento detectado 7 128GB Black, ver acti', 'Congrats <NUMBER>, DEL vs PUN <NUMBER> TODAY Receive Rs <NUM']
+near-duplicates (85%+ similar, same label): 1,875 removed
+
+final: 31,559 rows
+labels: scam 18,324 (58%), safe 11,896 (38%), spam 1,339 (4%)
+channels: sms 29,062, email 1,894, chat 603
+origin: real 17,467, written 8,854, translated 5,238
+  sms  : scam 16,439, safe 11,287, spam 1,336
+  email: scam 1,885, safe 6, spam 3
+  chat : safe 603
+scam families: bank_account 6,811, delivery 2,076, government_tax 1,622, login_alert 1,621, utility_telecom 1,397, prize_lottery 1,077, job_task 473, advance_fee_refund 352, investment_crypto 352, subscription 344, family_impersonation 305, marketplace_shopping 302, romance_wrong_number 284, business_email 251, other 201, tech_support 174, toll_fine 172, charity_health 154, loan_debt 112, otp_theft 109, police_legal 95, unknown 40
+safe types (top): personal 4,582, otp_code 766, bank_alert 743, delivery 740, security_alert 495, bill_payment 486, - 443, appointment 396, travel 394, account_service 337, orders_retail 296, telecom 291
