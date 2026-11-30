@@ -51,3 +51,39 @@ def mask(s):
 def prepare(s):
     """Fix broken text, then mask links/phones/emails/long numbers."""
     return mask(fix_text(str(s)))
+
+
+# ---------------------------------------------------------------- v2: keep link domains
+# v1 hid every link as <URL>. v2 keeps the link's domain (e.g. "usps-redeliver.top"), because a
+# look-alike domain is often the only clue. Paths, query strings and tracking codes are dropped.
+
+def link_domain(link):
+    """'https://www.usps-redeliver.top/track?id=1' -> 'usps-redeliver.top'"""
+    host = re.sub(r"^[a-z]+://", "", link.strip(), flags=re.I)
+    host = re.split(r"[/?#:\s]", host, maxsplit=1)[0].lower().strip(".,;:!)]}'\"")
+    host = re.sub(r"^www\d?\.", "", host)
+    return host if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", host) else ""
+
+
+def mask_v2(s, keep_domains=True):
+    """Like mask(), but links become their domain (or <URL> when keep_domains is False or unknown)."""
+    s = s.replace("<EMAIL>", "<EMAIL_ADDRESS>")
+    s = EMAIL.sub("<EMAIL_ADDRESS>", s)
+    domains = []
+
+    def keep(m):
+        d = link_domain(m.group(0)) if keep_domains else ""
+        if not d:
+            return "<URL>"
+        domains.append(d)
+        return f" \x00{len(domains) - 1}\x00 "            # protect the domain from the number masks
+
+    s = URL.sub(keep, s)
+    s = mask(s)                                            # phones, long numbers, IMC tags
+    s = re.sub(r"\x00(\d+)\x00", lambda m: domains[int(m.group(1))], s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def prepare_v2(s, keep_domains=True):
+    """v2: fix broken text, then mask phones/emails/long numbers and keep link domains."""
+    return mask_v2(fix_text(str(s)), keep_domains)

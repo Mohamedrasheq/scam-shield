@@ -33,3 +33,27 @@ tmp/
 
 # Hugging Face upload folders (built locally, uploaded separately)
 hf_release/
+
+# Candidate datasets under review (not part of the training data yet)
+data/candidates/
+
+# Teacher re-check (step 2c): batch inputs and results stay local
+review/batches/
+review/results/
+
+# Gap-fill writing (step 2d): written messages stay local until merged
+generation/out/
+scam-shield-colab.zip
+generation/parts/
+generation/gemini/
+generation/gemini_batches/
+generation/api_usage.csv
+generation/api_skipped.csv
+review/synth_results/
+review/synth_usage.csv
+
+# v2 in-between data files (the final, checked versions are kept)
+data/processed/clean_v2.csv
+data/processed/generated_v2.csv
+data/processed/enron_spam_candidates_v2.csv
+results/*.log

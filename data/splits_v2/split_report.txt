@@ -1,0 +1,37 @@
+merged 48,393 rows, removed 0 exact duplicates across files -> 48,393
+written / translated rows sharing a template with val or test: 11 -> dropped from train
+same text in two splits: {'train-val': 0, 'train-test': 0, 'val-test': 0} | shared templates: {'train-test': 0, 'train-val': 0}
+
+rows per split and label:
+label   safe   scam  spam
+split                    
+test     740   1146   240
+train  18343  21540  4247
+val      738   1147   241
+
+rows per split, channel and label:
+label           safe   scam  spam
+split channel                    
+test  email      251    198   119
+      sms        489    948   121
+train chat      2082   2975   491
+      email     4997   3073  1243
+      sms      11264  15492  2513
+val   email      251    198   119
+      sms        487    949   122
+
+train by origin:
+label        safe  scam  spam
+origin                       
+real         5907  9166  1930
+translated    138  4970   120
+written     12298  7404  2197
+
+test by source:
+label        safe  scam  spam
+source                       
+enron         250    10   119
+imc2025        29   840    64
+mishra_soni   459    13    38
+nazario         1   188     0
+ncsu            1    95    19
