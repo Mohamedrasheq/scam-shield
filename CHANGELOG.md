@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.0 — 2026-12-01
+
+Three labels, three channels, and link domains.
+
+- **3 labels:** safe, spam and scam (v1: scam and safe). Ads are now spam instead of being forced into scam or safe.
+- **SMS, chat and email** (v1: SMS only).
+- **Link domains kept** (`usps-redeliver.top`) instead of a plain `<URL>` tag (`text_utils.prepare_v2`).
+- New real sources: NCSU SMS phishing (IEEE S&P 2024), Nazario phishing emails (2015–2025), Enron-Spam work and spam emails, and English translations of non-English IMC reports.
+- About 22,000 written messages for gaps (safe services, spam, chat, email), made from varied message cards and checked for template twins.
+- AI label checks: unclear real messages and written safe/spam messages were re-labelled without seeing the original label; disagreements were removed.
+- New split (`split_data_v2.py`): validation and test are real messages only, and messages sharing a template stay in the same split.
+- Training moved to a Colab notebook (`notebooks/01_train_v2.ipynb`): max length 256, class weights, best model by validation macro-F1.
+- `predict.py` shows all three scores and uses v2.0.0.
+- Test set (2,126 real messages): accuracy 95.0%, macro-F1 93.1%, scams caught 96.0%, safe flagged as scam 3.0%.
+- On test SMS that v1 never saw: right on "is it a scam?" 79.4% (v1.1.0) → **93.1%** (v2.0.0); ads flagged as scam 91.6% → 16.8%.
+- Compared with a large AI model used without training (gpt-6-luna): scams caught 80.0% → 96.0%.
+
 ## 1.1.0 — 2026-11-16
 
 Better model, same way to use it.
