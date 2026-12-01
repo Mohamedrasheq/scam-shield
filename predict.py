@@ -1,5 +1,5 @@
 """
-Live checker: is this message a scam?
+Live checker: is this message a scam, spam or safe?
 
 Usage:
   .venv/bin/python predict.py "Your parcel is on hold, pay $1.99 at usps-redeliver.top"   -> one message
@@ -8,9 +8,9 @@ Usage:
 In the typing mode, a pasted message with several lines is checked as ONE message.
 Type q (or press Ctrl+D) to quit.
 
-Uses the fine-tuned model (local models/scam-distilbert-run4, or rasheq/scam-shield-distilbert v1.1.0
-from Hugging Face) and the SAME cleaning as training
-(text_utils.prepare), so links / phones / numbers become <URL>, <PHONE_NUMBER>, <NUMBER>.
+Uses the fine-tuned v2 model (local models/scam-shield-v2, or rasheq/scam-shield-distilbert v2.0.0
+from Hugging Face) and the SAME cleaning as training (text_utils.prepare_v2): phones / emails / long
+numbers become <PHONE_NUMBER>, <EMAIL_ADDRESS>, <NUMBER>; links keep only their domain name.
 """
 
 import logging as pylog
@@ -27,14 +27,15 @@ import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from transformers.utils import logging
 
-from text_utils import prepare
+from text_utils import prepare_v2
 
 logging.set_verbosity_error()
 logging.disable_progress_bar()
 
 # Use the locally trained model if present, else download the released one from Hugging Face
-LOCAL_MODEL = "models/scam-distilbert-run4"
-HUB_MODEL, HUB_VERSION = "rasheq/scam-shield-distilbert", "v1.1.0"
+LOCAL_MODEL = "models/scam-shield-v2"
+HUB_MODEL, HUB_VERSION = "rasheq/scam-shield-distilbert", "v2.0.0"
+MAX_LEN = 256   # same as training
 MIN_WORDS = 3   # same rule as training: shorter messages were removed, so the model can't judge them
 device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -44,19 +45,23 @@ else:
     source = {"pretrained_model_name_or_path": HUB_MODEL, "revision": HUB_VERSION}
 tokenizer = AutoTokenizer.from_pretrained(**source)
 model = AutoModelForSequenceClassification.from_pretrained(**source).to(device).eval()
+LABELS = [model.config.id2label[i].lower() for i in range(model.config.num_labels)]   # safe, spam, scam
+TAGS = {"scam": "🚨 SCAM", "spam": "📢 SPAM", "safe": "✅ SAFE"}
 
 
 def check(text):
-    cleaned = prepare(text)
+    cleaned = prepare_v2(text)
     words = len(re.findall(r"[A-Za-z]{2,}", re.sub(r"<[A-Z_]+>", " ", cleaned)))
     if words < MIN_WORDS:
         print(f"\n➖ TOO SHORT to judge (needs at least {MIN_WORDS} words)\n  Model saw: {cleaned}\n")
         return
-    enc = tokenizer(cleaned, truncation=True, max_length=128, return_tensors="pt").to(device)
+    enc = tokenizer(cleaned, truncation=True, max_length=MAX_LEN, return_tensors="pt").to(device)
     with torch.no_grad():
-        prob = torch.softmax(model(**enc).logits, dim=-1)[0, 1].item()
-    tag = "🚨 SCAM" if prob > 0.5 else "✅ SAFE"
-    print(f"\n{tag}  ({prob:.0%} scam)\n  Model saw: {cleaned}\n")
+        probs = torch.softmax(model(**enc).logits, dim=-1)[0].tolist()
+    scores = dict(zip(LABELS, probs))
+    best = max(scores, key=scores.get)
+    detail = ", ".join(f"{l} {scores[l]:.0%}" for l in ("scam", "spam", "safe") if l in scores)
+    print(f"\n{TAGS.get(best, best.upper())}  ({detail})\n  Model saw: {cleaned}\n")
 
 
 PASTE_START, PASTE_END = b"\x1b[200~", b"\x1b[201~"

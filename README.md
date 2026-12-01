@@ -1,58 +1,70 @@
 # Scam Shield
 
-An open-source model that reads a text message and says **SCAM** or **SAFE**.
+An open-source model that reads a text message, chat message or email and says **SCAM**, **SPAM** or **SAFE**.
 
-It is a fine-tuned [DistilBERT](https://huggingface.co/distilbert/distilbert-base-uncased) model trained on real scam reports from around the world, real everyday SMS, and written examples of both scams and safe messages (OTP codes, bank alerts, deliveries, family chats and more). It runs on a normal laptop, so messages never need to leave your device.
+It is a fine-tuned [DistilBERT](https://huggingface.co/distilbert/distilbert-base-uncased) model trained on real scam reports from around the world, real everyday SMS, real work emails, real phishing and spam emails, and written examples of scams, spam and safe messages across SMS, chat and email. It runs on a normal laptop, so messages never need to leave your device.
 
-**Version 1.1.0** · English only · Code: MIT · Data: CC BY 4.0
+**Version 2.0.0** · English only · Code: MIT · Data: CC BY 4.0 (see [Data](#data))
 
 **Model:** [rasheq/scam-shield-distilbert](https://huggingface.co/rasheq/scam-shield-distilbert) · **Dataset:** [rasheq/scam-shield-sms](https://huggingface.co/datasets/rasheq/scam-shield-sms)
 
 ```
 $ python predict.py "USPS: Your package is on hold due to an incomplete address. Update within 12 hours: usps-redeliver.top/track"
 
-🚨 SCAM  (100% scam)
-  Model saw: USPS: Your package is on hold due to an incomplete address. Update within 12 hours: <URL>
+🚨 SCAM  (scam 99%, spam 0%, safe 1%)
+  Model saw: USPS: Your package is on hold due to an incomplete address. Update within 12 hours: usps-redeliver.top
 ```
+
+## What's new in v2
+
+- **3 answers instead of 2:** scam, spam (unwanted ads) and safe. v1 had to call ads either "scam" or "safe".
+- **SMS, chat and email**, not just SMS.
+- **Link domains are kept.** v1 turned every link into `<URL>`; v2 keeps the domain (`usps-redeliver.top`), which is often the only clue.
 
 ## Results
 
-### Test B: 400 new messages (the honest score)
+Test set: **2,126 real messages** (740 safe, 240 spam, 1,146 scam; 1,558 SMS and 568 emails), never used for training or tuning. Messages that share a template (same wording with different names or numbers) are kept in the same split, so a campaign seen in training can't reappear in the test.
 
-Written by a different AI from a generic prompt, never used for training or tuning: 199 scams and 201 safe messages from 18 countries, both easy and hard.
+### v2 on the test set
 
-| Model | Accuracy | Scams caught | False alarms |
+| Label | Precision | Recall | F1 |
 |---|---|---|---|
-| v1.0.0 | 75.2% | 67% (134 of 199) | 17% (34 of 201) |
-| **v1.1.0** | **91.5%** | **89% (178 of 199)** | **6% (13 of 201)** |
+| safe | 95.2% | 96.1% | 95.6% |
+| spam | 88.9% | 86.7% | 87.8% |
+| scam | 96.1% | 96.0% | 96.0% |
+| **Overall** | accuracy **95.0%** | | macro-F1 **93.1%** |
 
-| v1.1.0 on | Accuracy | Scams caught | False alarms |
-|---|---|---|---|
-| Easy messages | 95.7% | 94% | 3% |
-| Hard messages | 81.4% | 79% | 16% |
-| Messages with a link | 88.6% | 91% | 18% |
-| Messages without a link | 93.1% | 88% | 4% |
+By channel: SMS 94.0%, email 97.7%.
 
-Full report: [`results/test_b/results.html`](results/test_b/results.html) (open in a browser) · every score: [`results/test_b_scores.csv`](results/test_b_scores.csv)
+### Compared with v1.1.0 and a large AI model
 
-### Held-out test set: 1,510 real messages
+All three models answer the same question: **"is it a scam?"** (spam and safe both count as "not a scam").
 
-| Metric | Score | Meaning |
-|---|---|---|
-| Accuracy | 98.5% | All answers right |
-| Precision | 99.0% | When it says scam, how often it is right |
-| Recall | 98.8% | Share of scams caught (1,032 of 1,045) |
-| F1 | 98.9% | Balance of precision and recall |
-| False alarm rate | 2.2% | Safe messages wrongly flagged (10 of 465) |
+| Model | Scams caught | Safe flagged as scam | Spam flagged as scam | Runs on your device |
+|---|---|---|---|---|
+| v1.1.0 | 99.3% | 26.9% | 90.0% | yes, 256 MB |
+| gpt-6-luna (no training, label rules as a prompt) | 80.0% | 0.5% | 10.8% | no, cloud API |
+| **v2.0.0** | **96.0%** | **3.0%** | **9.6%** | **yes, 256 MB** |
 
-![Run 4 results](results/run4/results.png)
+The large model also scores 87.3% accuracy on the three labels (v2: 95.0%).
 
-Full report: [`results/run4/results.html`](results/run4/results.html) · every mistake: [`results/run4/test_mistakes.csv`](results/run4/test_mistakes.csv)
+**Fair v1 vs v2 check.** v1 was trained on SMS only, and some test messages (or near-copies) were in v1's training data. On the **466 test SMS that v1 never saw, not even as a near-copy**:
+
+| Model | Right on "is it a scam?" | Scams caught | Safe flagged as scam | Spam flagged as scam |
+|---|---|---|---|---|
+| v1.1.0 | 79.4% | 97.8% | 3.1% | 91.6% |
+| **v2.0.0** | **93.1%** | 95.3% | 3.1% | **16.8%** |
+
+v1 catches slightly more scams because it calls almost every ad a scam too.
+
+Every prediction: [`results/run5/test_predictions.csv`](results/run5/test_predictions.csv) · comparison table: [`results/compare/comparison.csv`](results/compare/comparison.csv)
 
 ### Read this before trusting the numbers
 
-- The held-out test set has real scams but only **personal chats** as safe messages, so its scores are higher than real life. **Test B (about 90%) is closer to what to expect.**
-- On a hand-made set of 60 harder messages the model got **55 of 60** right (v1.0.0: 51 of 60). This set was used to find error patterns, so treat it as a rough check only.
+- **No chat messages in the test set.** Chat is learned from written examples only, so it is untested on real chats.
+- **Safe SMS in the test set are mostly personal chats.** Real service SMS (bank alerts, OTPs, receipts) are fewer, and they are where most false alarms happen.
+- **Safe emails are older than scam emails.** Safe work emails are from 2000–2002 (Enron) and phishing emails from 2015–2025, so some of the email score may come from writing style rather than content.
+- **Some test labels are wrong.** A few public scam reports are real bank or phone-company messages that users reported because a scammer was involved; the text alone looks genuine. They were left as they are.
 
 ## Quick start
 
@@ -66,7 +78,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The trained model is not stored in this repo (it is 256 MB). `predict.py` downloads it automatically from Hugging Face the first time you run it, or you can train it yourself (below, about 15 minutes on a laptop GPU).
+The trained model is not stored in this repo (it is 256 MB). `predict.py` downloads v2.0.0 from Hugging Face the first time you run it. If you trained it yourself, put the model folder at `models/scam-shield-v2/` and it is used instead.
 
 ## Check messages
 
@@ -74,92 +86,105 @@ The trained model is not stored in this repo (it is 256 MB). `predict.py` downlo
 # One message
 python predict.py "Hi Mum, I dropped my phone, this is my new number. Can you send me \$300 today?"
 
-# Type or paste messages one by one (multi-line pastes work). Type q to quit.
+# Type or paste messages one by one (multi-line pastes and whole emails work). Type q to quit.
 python predict.py
 ```
 
-You see the verdict, how sure the model is, and the message as the model saw it after masking (links, phone numbers and long numbers are replaced with tags). Messages under 3 words are reported as too short to judge.
+You see the answer, all three scores, and the message as the model saw it after cleaning (phone numbers, emails and long numbers are replaced with tags; links keep only their domain). Messages under 3 words are reported as too short to judge.
 
 ## Train it yourself
 
+The data steps run on a laptop; training runs in Google Colab on a GPU (L4 or A100, about 20–40 minutes).
+
+The NCSU, Nazario and Enron-Spam files are not stored in this repo: download them from their sources (see [`data/README.md`](data/README.md)) into `data/candidates/ncsu/`, `data/candidates/nazario/` and `data/candidates/enron_spam/`.
+
 ```bash
-python clean_data.py   # data/raw/      -> data/processed/clean.csv
-python split_data.py   # clean.csv      -> data/splits/train|val|test.csv
-python finetune.py     # splits         -> models/scam-distilbert-run4/ + results/run4/
-python make_report.py run4   # results  -> results/run4/results.html
-python make_test_b_report.py # Test B   -> results/test_b/results.html (needs results/test_b_scores.csv)
+python clean_data_v2.py                    # real sources -> data/processed/clean_v2.csv
+python split_data_v2.py                    # processed files -> data/splits_v2/train|val|test.csv
+python notebooks/make_colab_bundle.py      # -> scam-shield-colab.zip
 ```
 
-`split_data.py` keeps the existing validation and test sets, so scores stay comparable between runs; use `--fresh` for a new random split. `finetune.py` downloads the base model from Hugging Face if it is not in `models/`. It uses the Apple GPU (MPS), an NVIDIA GPU (CUDA) or the CPU, whichever is available. Peak memory is about 7 GB.
+Then upload `scam-shield-colab.zip` to the top of your Google Drive, open `notebooks/01_train_v2.ipynb` in Colab, choose a GPU runtime and run all cells. The model and results are saved to `scam-shield-outputs/run5/` in your Drive.
+
+The label checks (`review/`) and written messages (`generation/`) use an AI model through an API and are already done; their results are in `data/processed/`.
 
 | Setting | Value |
 |---|---|
 | Base model | distilbert-base-uncased (67M parameters, all trained) |
-| Max length | 128 tokens |
-| Batch size | 16 |
-| Learning rate | 2e-5, 10% warm-up, then linear decay |
-| Epochs | up to 4, early stop after 2 epochs without validation improvement |
-| Best epoch (run 4) | 2 |
+| Labels | safe, spam, scam |
+| Max length | 256 tokens |
+| Batch size | 32 |
+| Learning rate | 3e-5, 6% warm-up, then linear decay |
+| Class weights | 1 / √(share of the label), so spam (the smallest label) counts more |
+| Epochs | up to 4; best model chosen by validation macro-F1, early stop after 2 checks without improvement |
+| Precision | bf16 on GPU |
 
 ## How it works
 
-1. **Clean** (`text_utils.py`): fix broken characters, then mask links, phone numbers, emails and long numbers, so `www.bank-verify.top` and `bit.ly/x` both become `<URL>`.
+1. **Clean** (`text_utils.prepare_v2`): fix broken characters, mask phone numbers, emails and long numbers, and shorten links to their domain (`https://www.usps-redeliver.top/track?id=1` → `usps-redeliver.top`).
 2. **Read:** DistilBERT turns the message into a 768-number summary of its meaning.
-3. **Decide:** a small classification head turns that summary into two scores, safe and scam. Above 50% scam means **SCAM**.
+3. **Decide:** a small classification head turns that summary into three scores: safe, spam and scam. The highest one wins.
 
 ## Data
 
-| Source | Messages used | Label | License |
-|---|---|---|---|
-| [IMC 2025 smishing reports](https://github.com/reportsmishing/Smishing-Dataset-IMC25) | 10,167 | scam | CC BY 4.0 |
-| [Mishra & Soni SMS phishing](https://data.mendeley.com/datasets/f45bkkt8pr/1) | 4,650 safe, 333 scam | both | CC BY 4.0 |
-| Synthetic safe service messages (this project) | 4,953 | safe | CC BY 4.0 |
-| Synthetic hard cases, v2 (this project) | 1,970 safe, 1,999 scam | both | CC BY 4.0 |
+48,382 messages after cleaning. Validation and test use **real messages only**; translated and written messages are used for training only.
 
-Synthetic messages are used for training only. 163 IMC reports that are not scams (real service messages, comments about scams, or too vague to judge) were removed by hand.
+| Source | Safe | Spam | Scam | Channel | License |
+|---|---|---|---|---|---|
+| [IMC 2025 smishing reports](https://github.com/reportsmishing/Smishing-Dataset-IMC25) | 288 | 640 | 8,403 | SMS | CC BY 4.0 |
+| IMC 2025, English translations of other languages | 138 | 120 | 4,970 | SMS | CC BY 4.0 |
+| [Mishra & Soni SMS phishing](https://data.mendeley.com/datasets/f45bkkt8pr/1) | 4,584 | 382 | 126 | SMS | CC BY 4.0 |
+| NCSU "On SMS Phishing Tactics and Infrastructure" (IEEE S&P 2024) | 7 | 193 | 950 | SMS | MIT |
+| [Nazario phishing corpus](https://monkey.org/~jose/phishing/) | 6 | 3 | 1,885 | email | CC BY 4.0 |
+| [Enron-Spam](https://www2.aueb.gr/users/ion/data/enron-spam/) (Metsis et al., 2006) | 2,500 | 1,193 | 95 | email | public research corpus |
+| Written messages (this project) | 12,298 | 2,197 | 7,404 | SMS, chat, email | CC BY 4.0 |
 
-Spam (ads) is left out on purpose: the model answers "is this a scam?", not "is this unwanted?". Details on cleaning, masking, de-duplication and the split: [`data/README.md`](data/README.md).
+- **Spam vs scam:** spam is an unwanted ad that sells something real; a scam tries to steal money, data or access.
+- **Label checks:** real messages with unclear labels and every written safe or spam message were re-labelled by an AI model that did not see the original label. Messages where the two disagreed were removed, not relabelled.
+- **Written messages** were made from varied "cards" (situation, country, tone, length, layout, link style) and checked for template twins, so they don't all sound the same.
+
+Details on cleaning, masking, de-duplication and the split: [`data/README.md`](data/README.md).
 
 ## Known limitations
 
-- **English only**, trained mostly on SMS-style messages. Emails and long chat messages are outside what it has learned.
-- **It can't see link addresses.** Every link becomes `<URL>`, so a fake-looking domain (`bank-unlock-verify.top`) and a real one look the same. Scams whose only clue is the link can slip through.
-- **Long, multi-line real notices** (bank statements, sign-in alerts) can still be flagged as scams.
-- **Real alerts with links or money** (receipts, shop promos, fines, charity appeals) are the most common false alarms.
-- **Some scams slip through:** slow "wrong number" chats that turn into investment pitches, and some bank-alert scams that ask you to call a number.
-- **Sensitive to wording:** small changes in wording can flip the answer.
-- **Label noise:** some public scam reports are still real messages that users were unsure about.
+- **English only.**
+- **Real transaction SMS can be flagged as scams**, especially Indian-style payment, recharge and booking alerts with links or amounts.
+- **Spam vs scam is a fuzzy line.** Loan, credit card and trading-tip ads are sometimes called scams, and some prize or job scams are called spam.
+- **Very short messages** can go either way: short personal texts ("Are you free now? can I call?") can look like the start of a scam, and one-line ads can look safe.
+- **Some scams slip through**, such as scams on free hosting sites with an innocent-looking message, or with deliberately broken spelling.
+- **Links from scam reports are hidden.** Public scam reports already replace links with `<URL>`, so the model can't learn from those domains, and scam reports without a visible link are harder.
+- **Label noise:** some public scam reports are real messages that users were unsure about.
 - **It is a helper, not a guarantee.** Never treat a SAFE result as proof that a message is safe.
 
 ## Roadmap
 
-- Keep the link's domain name instead of a plain `<URL>` tag (v2.0.0).
-- Real safe service messages and long messages in the test set.
-- A fresh test set for every release.
+- More real safe service messages (bank alerts, OTPs, receipts) from more countries.
+- Real chat messages in the test set.
 - More languages (multilingual base model).
 - Smaller model for browsers and phones.
 
 ## Project layout
 
 ```
-text_utils.py     shared cleaning and masking (training and live checks)
-clean_data.py     build data/processed/clean.csv from data/raw/
-split_data.py     build data/splits/ (train / val / test)
-finetune.py       fine-tune DistilBERT, test once, save results
-make_report.py    build the HTML results page for a run
-make_test_b_report.py  build the HTML results page for Test B
-predict.py        check messages live
-data/             datasets and their licenses (see data/README.md)
-data/test_b/      Test B: 400 unseen messages for the honest score
-results/run4/     scores, mistakes and graphs for the released model (v1.1.0)
-results/test_b/   Test B report comparing runs 2, 3 and 4
+text_utils.py         shared cleaning and masking (prepare_v2 for v2, prepare for v1)
+clean_data_v2.py      real sources -> data/processed/clean_v2.csv
+review/               AI label checks for real, Enron and written messages
+generation/           written gap-fill messages (cards, sameness check, API writer)
+split_data_v2.py      build data/splits_v2/ (train / val / test)
+notebooks/            Colab training notebook (01_train_v2.ipynb) and the bundle builder
+compare_models.py     v1 vs v2 vs large AI model table
+predict.py            check messages live
+data/                 datasets and their licenses (see data/README.md)
+results/run5/         test predictions for the released model (v2.0.0)
+results/compare/      comparison table
+clean_data.py, split_data.py, finetune.py, make_report.py   the v1 pipeline (kept for reference)
 ```
 
 ## Credits
 
-- **Datasets:** Agarwal, Papasavva, Suarez-Tangil and Vasek (IMC 2025); Mishra and Soni (Mendeley Data, 2022). Full citations in [`data/README.md`](data/README.md).
+- **Datasets:** Agarwal, Papasavva, Suarez-Tangil and Vasek (IMC 2025); Mishra and Soni (Mendeley Data, 2022); Nahapetyan et al. (NCSU, IEEE S&P 2024); Jose Nazario (phishing corpus); Metsis, Androutsopoulos and Paliouras (Enron-Spam, 2006). Full citations in [`data/README.md`](data/README.md).
 - **Base model:** DistilBERT by Hugging Face (Sanh et al., 2019), Apache-2.0.
 
 ## License
 
-Code: [MIT](LICENSE). Data: CC BY 4.0 (credit the original authors). Base model: Apache-2.0.
+Code: [MIT](LICENSE). Data: CC BY 4.0 where the source allows it (credit the original authors); see [`data/README.md`](data/README.md). Base model: Apache-2.0.
