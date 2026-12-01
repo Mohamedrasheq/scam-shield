@@ -6,7 +6,7 @@ It is a fine-tuned [DistilBERT](https://huggingface.co/distilbert/distilbert-bas
 
 **Version 2.0.0** · English only · Code: MIT · Data: CC BY 4.0 (see [Data](#data))
 
-**Model:** [rasheq/scam-shield-distilbert](https://huggingface.co/rasheq/scam-shield-distilbert) · **Dataset:** [rasheq/scam-shield-sms](https://huggingface.co/datasets/rasheq/scam-shield-sms)
+**Try it in your browser:** [rasheq/scam-shield demo](https://huggingface.co/spaces/rasheq/scam-shield) · **Model:** [rasheq/scam-shield-distilbert](https://huggingface.co/rasheq/scam-shield-distilbert) · **Dataset:** [rasheq/scam-shield-sms](https://huggingface.co/datasets/rasheq/scam-shield-sms)
 
 ```
 $ python predict.py "USPS: Your package is on hold due to an incomplete address. Update within 12 hours: usps-redeliver.top/track"
