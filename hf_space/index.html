@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scam Shield</title>
+<meta name="description" content="Paste a message and see if it looks like a scam, spam or safe. Runs in your browser.">
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e3e3e0;
+    --accent: #2f6fed; --scam: #d93a2b; --spam: #c98a00; --safe: #1f9d55; --track: #ececea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --card: #1d1d20; --text: #ececef; --muted: #9b9ba3; --line: #2e2e33;
+      --accent: #6b9bff; --scam: #ff6b5c; --spam: #f0b93a; --safe: #4cc985; --track: #2a2a2f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  textarea {
+    width: 100%; min-height: 130px; resize: vertical; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  button.check {
+    background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 10px 20px;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button.check:disabled { opacity: .5; cursor: default; }
+  #status { color: var(--muted); font-size: 14px; }
+  .label { font-size: 13px; color: var(--muted); margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 999px;
+    padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); }
+  #verdict { font-size: 24px; font-weight: 700; margin: 0 0 12px; }
+  .bar { display: grid; grid-template-columns: 70px 1fr 52px; gap: 10px; align-items: center; margin: 6px 0; font-size: 15px; }
+  .track { height: 10px; background: var(--track); border-radius: 6px; overflow: hidden; }
+  .fill { height: 100%; width: 0; border-radius: 6px; transition: width .3s; }
+  .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  #seen { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--muted); word-break: break-word; margin: 0; }
+  .note { font-size: 14px; color: var(--muted); }
+  .note strong { color: var(--text); }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🛡️ Scam Shield</h1>
+  <p class="sub">Paste an SMS, chat message or email. A small AI model says if it looks like a <b>scam</b>, <b>spam</b> or <b>safe</b>.
+    It runs fully in your browser — your message never leaves your device.</p>
+
+  <div class="card">
+    <textarea id="msg" placeholder="Paste a message here…" aria-label="Message"></textarea>
+    <div class="row">
+      <button class="check" id="go" disabled>Check</button>
+      <span id="status" role="status">Loading model…</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="label">Try an example</p>
+    <div class="chips" id="examples"></div>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <p id="verdict"></p>
+    <div id="bars"></div>
+    <p class="label" style="margin-top:16px">What the model saw</p>
+    <p id="seen"></p>
+    <p class="note" style="margin-top:8px">Phone numbers, emails and long numbers are hidden, and links are cut to their domain — the same cleaning used in training.</p>
+  </div>
+
+  <p class="note"><strong>A helper, not a guarantee.</strong> Never treat a “safe” result as proof a message is safe.
+    Real bank or payment alerts can be flagged, and some scams slip through. English only.</p>
+  <p class="note">
+    <a href="https://huggingface.co/rasheq/scam-shield-distilbert" target="_blank" rel="noopener">Model</a> ·
+    <a href="https://huggingface.co/datasets/rasheq/scam-shield-sms" target="_blank" rel="noopener">Dataset</a> ·
+    <a href="https://github.com/Mohamedrasheq/scam-shield" target="_blank" rel="noopener">Code</a> ·
+    DistilBERT, 67M parameters, first load downloads about 67 MB (saved by your browser after that)
+  </p>
+</main>
+
+<script type="module">
+  import * as tf from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+  import { decodeHTML } from "https://cdn.jsdelivr.net/npm/entities@4.5.0/+esm";
+  import { prepareV2 } from "./clean.js";
+  import { loadModel, classify } from "./predict.js";
+
+  const REPO = "rasheq/scam-shield-distilbert";
+  const MIN_WORDS = 3;   // shorter messages were not in training, so the model can't judge them
+  const NAMES = { scam: "🚨 Scam", spam: "📢 Spam", safe: "✅ Safe" };
+  const EXAMPLES = [
+    ["Delivery scam", "USPS: Your package is on hold due to an incomplete address. Update within 12 hours: usps-redeliver.top"],
+    ["Hi Mum scam", "Hi Mum, I dropped my phone, this is my new number. Can you send me $300 today?"],
+    ["Bank lock scam", "Your account has been locked. Verify your identity now at secure-bankofamerica-login.com to avoid suspension."],
+    ["Shop ad (spam)", "Flash sale! 50% off all shoes this weekend only. Shop now at stepstyle.com. Reply STOP to opt out"],
+    ["Personal chat", "Are we still on for dinner at 7?"],
+    ["OTP", "Your OTP for login is 482913. Do not share it with anyone."],
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const msg = $("msg"), go = $("go"), status = $("status");
+
+  // Local test: serve the folder with a models/ folder next to it
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  if (local) {
+    tf.env.allowLocalModels = true;    // off by default in browsers
+    tf.env.allowRemoteModels = false;
+    tf.env.localModelPath = "./models/";
+  }
+  const repo = local ? "scam-shield-v2-onnx" : REPO;
+
+  for (const [title, text] of EXAMPLES) {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = title;
+    b.onclick = () => { msg.value = text; run(); };
+    $("examples").append(b);
+  }
+
+  let model;
+  const files = {};
+  try {
+    model = await loadModel(tf, repo, {
+      progress_callback: (p) => {
+        if (p.status === "progress" && p.total) {
+          files[p.file] = [p.loaded, p.total];
+          const [l, t] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
+          status.textContent = `Loading model… ${Math.round(l / 1e6)} / ${Math.round(t / 1e6)} MB`;
+        }
+      },
+    });
+    status.textContent = "Ready";
+    go.disabled = false;
+  } catch (e) {
+    status.textContent = `Could not load the model. Please refresh the page. (${e?.message || e})`;
+    console.error(e);
+  }
+
+  function show(verdict, scores, cleaned) {
+    $("result").hidden = false;
+    $("verdict").textContent = verdict;
+    $("seen").textContent = cleaned;
+    const bars = $("bars");
+    bars.replaceChildren();
+    if (!scores) return;
+    for (const label of ["scam", "spam", "safe"]) {
+      const row = document.createElement("div"); row.className = "bar";
+      const name = document.createElement("span"); name.textContent = label;
+      const track = document.createElement("div"); track.className = "track";
+      const fill = document.createElement("div"); fill.className = "fill";
+      fill.style.background = `var(--${label})`;
+      track.append(fill);
+      const pct = document.createElement("span"); pct.className = "pct";
+      pct.textContent = `${Math.round(scores[label] * 100)}%`;
+      row.append(name, track, pct);
+      bars.append(row);
+      requestAnimationFrame(() => { fill.style.width = `${scores[label] * 100}%`; });
+    }
+  }
+
+  async function run() {
+    const text = msg.value.trim();
+    if (!text || !model) return;
+    const cleaned = prepareV2(text, decodeHTML);
+    const words = (cleaned.replace(/<[A-Z_]+>/g, " ").match(/[A-Za-z]{2,}/g) || []).length;
+    if (words < MIN_WORDS) return show(`➖ Too short to judge (needs at least ${MIN_WORDS} words)`, null, cleaned);
+    go.disabled = true;
+    const { scores } = await classify(model, cleaned);
+    go.disabled = false;
+    const best = Object.keys(scores).reduce((a, b) => (scores[a] >= scores[b] ? a : b));
+    show(NAMES[best], scores, cleaned);
+  }
+
+  go.onclick = run;
+  msg.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
+</script>
+</body>
+</html>
